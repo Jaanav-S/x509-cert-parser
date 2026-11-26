@@ -67,3 +67,11 @@ def read_tlv(data, pos=0):
     if end > len(data):
         raise DERError("value runs past end of data")
     return TLV(cls, constructed, tag, data[pos:end], data[start:end]), end
+
+
+def decode_all(data):
+    items, pos = [], 0
+    while pos < len(data):
+        item, pos = read_tlv(data, pos)
+        items.append(item)
+    return items
