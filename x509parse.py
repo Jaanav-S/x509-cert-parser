@@ -37,3 +37,33 @@ class TLV:
 
     def children(self):
         return decode_all(self.value)
+
+
+def read_tlv(data, pos=0):
+    """Decode one TLV starting at pos. Returns (TLV, next_pos)."""
+    if pos + 2 > len(data):
+        raise DERError("truncated header")
+    start = pos
+    first = data[pos]
+    cls, constructed, tag = first >> 6, bool(first & 0x20), first & 0x1F
+    pos += 1
+    if tag == 0x1F:  # high-tag-number form
+        tag = 0
+        while True:
+            byte = data[pos]
+            pos += 1
+            tag = (tag << 7) | (byte & 0x7F)
+            if not byte & 0x80:
+                break
+    length = data[pos]
+    pos += 1
+    if length & 0x80:
+        count = length & 0x7F
+        if count == 0 or count > 4:
+            raise DERError("unsupported length encoding")
+        length = int.from_bytes(data[pos:pos + count], "big")
+        pos += count
+    end = pos + length
+    if end > len(data):
+        raise DERError("value runs past end of data")
+    return TLV(cls, constructed, tag, data[pos:end], data[start:end]), end
