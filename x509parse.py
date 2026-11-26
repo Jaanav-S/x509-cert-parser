@@ -75,3 +75,15 @@ def decode_all(data):
         item, pos = read_tlv(data, pos)
         items.append(item)
     return items
+
+
+def decode_oid(value):
+    first = value[0]
+    arcs = [min(first // 40, 2), first - 40 * min(first // 40, 2)]
+    n = 0
+    for byte in value[1:]:
+        n = (n << 7) | (byte & 0x7F)
+        if not byte & 0x80:
+            arcs.append(n)
+            n = 0
+    return ".".join(map(str, arcs))
