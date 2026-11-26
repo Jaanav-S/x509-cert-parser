@@ -21,3 +21,19 @@ OIDS = {
 KEY_USAGE_BITS = ["digitalSignature", "nonRepudiation", "keyEncipherment", "dataEncipherment",
                   "keyAgreement", "keyCertSign", "cRLSign", "encipherOnly", "decipherOnly"]
 MAX_VALIDITY_DAYS = 398
+
+
+class DERError(ValueError):
+    pass
+
+
+@dataclass
+class TLV:
+    cls: int          # 0 universal, 1 application, 2 context, 3 private
+    constructed: bool
+    tag: int
+    value: bytes
+    raw: bytes
+
+    def children(self):
+        return decode_all(self.value)
