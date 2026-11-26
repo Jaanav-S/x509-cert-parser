@@ -87,3 +87,9 @@ def decode_oid(value):
             arcs.append(n)
             n = 0
     return ".".join(map(str, arcs))
+
+
+def decode_time(tlv):
+    text = tlv.value.decode("ascii")
+    fmt = "%y%m%d%H%M%SZ" if tlv.tag == 23 else "%Y%m%d%H%M%SZ"
+    return datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
