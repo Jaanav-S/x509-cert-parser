@@ -207,3 +207,28 @@ def hostname_matches(pattern, host):
         return False  # never allow *.com style wildcards
     head, _, rest = host.partition(".")
     return bool(head) and rest == suffix
+
+
+def check(cert, host=None, now=None):
+    now = now or datetime.now(timezone.utc)
+    problems = []
+    if now > cert.not_after:
+        problems.append("certificate has expired")
+    if now < cert.not_before:
+        problems.append("certificate is not valid yet")
+    if cert.self_signed:
+        problems.append("certificate is self-signed")
+    if cert.key_type == "RSA" and cert.key_bits < 2048:
+        problems.append(f"RSA key is only {cert.key_bits} bits")
+    if cert.signature_algorithm.startswith(("sha1", "md5")):
+        problems.append(f"weak signature algorithm {cert.signature_algorithm}")
+    if (cert.not_after - cert.not_before).days > MAX_VALIDITY_DAYS and not cert.is_ca:
+        problems.append(f"validity of {(cert.not_after - cert.not_before).days} days exceeds {MAX_VALIDITY_DAYS}")
+    if host:
+        try:
+            ok = str(ipaddress.ip_address(host)) in cert.ip_addresses
+        except ValueError:
+            ok = any(hostname_matches(name, host) for name in cert.dns_names)
+        if not ok:
+            problems.append(f"{host} is not covered by the certificate's names")
+    return problems
