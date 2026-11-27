@@ -196,3 +196,14 @@ def parse_certificate(der):
         if item.cls == 2 and item.tag == 3:
             parse_extensions(cert, item)
     return cert
+
+
+def hostname_matches(pattern, host):
+    pattern, host = pattern.lower().rstrip("."), host.lower().rstrip(".")
+    if not pattern.startswith("*."):
+        return pattern == host
+    suffix = pattern[2:]
+    if suffix.count(".") < 1:
+        return False  # never allow *.com style wildcards
+    head, _, rest = host.partition(".")
+    return bool(head) and rest == suffix
