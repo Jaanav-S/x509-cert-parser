@@ -176,3 +176,23 @@ def parse_extensions(cert, container):
             cert.key_usage = [n for i, n in enumerate(KEY_USAGE_BITS) if i < width - unused and bits >> (width - 1 - i) & 1]
         elif oid == "extKeyUsage":
             cert.ext_key_usage = [OIDS.get(decode_oid(p.value), decode_oid(p.value)) for p in inner.children()]
+
+
+def parse_certificate(der):
+    cert_seq = read_tlv(der)[0]
+    tbs, sig_alg, _sig = cert_seq.children()
+    fields = tbs.children()
+    version = 1
+    if fields[0].cls == 2 and fields[0].tag == 0:
+        version = int.from_bytes(fields[0].children()[0].value, "big") + 1
+        fields = fields[1:]
+    serial, _alg, issuer, validity, subject, spki, *rest = fields
+    not_before, not_after = (decode_time(t) for t in validity.children())
+    key_type, key_bits = parse_public_key(spki)
+    sig_oid = decode_oid(sig_alg.children()[0].value)
+    cert = Certificate(version, int.from_bytes(serial.value, "big"), OIDS.get(sig_oid, sig_oid),
+                       decode_name(issuer), decode_name(subject), not_before, not_after, key_type, key_bits)
+    for item in rest:
+        if item.cls == 2 and item.tag == 3:
+            parse_extensions(cert, item)
+    return cert
