@@ -51,3 +51,8 @@ def test_validity():
     c = load()
     assert c.not_before == datetime(2026, 1, 1, tzinfo=timezone.utc)
     assert c.not_after == datetime(2028, 1, 1, tzinfo=timezone.utc)
+
+
+def test_public_key():
+    c = load()
+    assert (c.key_type, c.key_bits) == ("RSA", 2048)
