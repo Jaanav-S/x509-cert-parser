@@ -56,3 +56,12 @@ def test_validity():
 def test_public_key():
     c = load()
     assert (c.key_type, c.key_bits) == ("RSA", 2048)
+
+
+def test_extensions():
+    c = load()
+    assert c.dns_names == ["example.test", "*.example.test"]
+    assert c.ip_addresses == ["192.0.2.1"]
+    assert not c.is_ca
+    assert c.key_usage == ["digitalSignature", "keyEncipherment"]
+    assert c.ext_key_usage == ["serverAuth"]
