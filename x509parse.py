@@ -114,3 +114,29 @@ def pem_to_der(text):
     if not match:
         raise DERError("no PEM certificate found")
     return base64.b64decode("".join(match.group(1).split()))
+
+
+@dataclass
+class Certificate:
+    version: int
+    serial: int
+    signature_algorithm: str
+    issuer: list
+    subject: list
+    not_before: datetime
+    not_after: datetime
+    key_type: str
+    key_bits: int
+    dns_names: list = field(default_factory=list)
+    ip_addresses: list = field(default_factory=list)
+    is_ca: bool = False
+    key_usage: list = field(default_factory=list)
+    ext_key_usage: list = field(default_factory=list)
+
+    @staticmethod
+    def format_name(name):
+        return ", ".join(f"{k}={v}" for k, v in reversed(name))
+
+    @property
+    def self_signed(self):
+        return self.issuer == self.subject
