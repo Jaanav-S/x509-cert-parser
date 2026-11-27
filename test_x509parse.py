@@ -65,3 +65,10 @@ def test_extensions():
     assert not c.is_ca
     assert c.key_usage == ["digitalSignature", "keyEncipherment"]
     assert c.ext_key_usage == ["serverAuth"]
+
+
+def test_checks_flag_self_signed_and_long_validity():
+    problems = xp.check(load(), now=NOW)
+    assert "certificate is self-signed" in problems
+    assert any("exceeds 398" in p for p in problems)
+    assert xp.check(load(), now=datetime(2029, 1, 1, tzinfo=timezone.utc))[0] == "certificate has expired"
