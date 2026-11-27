@@ -31,3 +31,9 @@ rLu7xfGPvc4rtZIJezAs4eH6XwOPIivib/LpNYyz89LCGpayEoVKewOntICmY9WB
 HgSs+pxAcdbG2tMOYkfQC3hDKCfwiICsLJrvaIK98ibGoprY4Ig=
 -----END CERTIFICATE-----
 """
+
+NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
+
+
+def load():
+    return xp.parse_certificate(xp.pem_to_der(PEM))
