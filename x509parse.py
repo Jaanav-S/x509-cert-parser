@@ -93,3 +93,17 @@ def decode_time(tlv):
     text = tlv.value.decode("ascii")
     fmt = "%y%m%d%H%M%SZ" if tlv.tag == 23 else "%Y%m%d%H%M%SZ"
     return datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
+
+
+def decode_string(tlv):
+    return tlv.value.decode("utf-16-be") if tlv.tag == 30 else tlv.value.decode("utf-8", errors="replace")
+
+
+def decode_name(tlv):
+    """RDNSequence -> list of (short name, value), most specific last as encoded."""
+    parts = []
+    for rdn in tlv.children():
+        for attr in rdn.children():
+            oid, value = attr.children()
+            parts.append((OIDS.get(decode_oid(oid.value), decode_oid(oid.value)), decode_string(value)))
+    return parts
