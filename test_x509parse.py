@@ -37,3 +37,11 @@ NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
 
 def load():
     return xp.parse_certificate(xp.pem_to_der(PEM))
+
+
+def test_basic_fields():
+    c = load()
+    assert c.version == 3
+    assert c.serial == 0x637C0B824E04A85F60A7631CC468DAA874278735
+    assert c.signature_algorithm == "sha256WithRSAEncryption"
+    assert c.format_name(c.subject) == "CN=example.test, O=Example Test Org, C=IN"
