@@ -232,3 +232,28 @@ def check(cert, host=None, now=None):
         if not ok:
             problems.append(f"{host} is not covered by the certificate's names")
     return problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Inspect an X.509 certificate")
+    parser.add_argument("cert")
+    parser.add_argument("--host")
+    args = parser.parse_args(argv)
+    raw = open(args.cert, "rb").read()
+    der = pem_to_der(raw.decode("ascii", errors="replace")) if b"-----BEGIN" in raw else raw
+    cert = parse_certificate(der)
+    print(f"Subject:   {cert.format_name(cert.subject)}")
+    print(f"Issuer:    {cert.format_name(cert.issuer)}")
+    print(f"Serial:    {cert.serial:x}")
+    print(f"Valid:     {cert.not_before:%Y-%m-%d %H:%M:%S} -> {cert.not_after:%Y-%m-%d %H:%M:%S}")
+    print(f"Key:       {cert.key_type} {cert.key_bits} bits")
+    print(f"Signature: {cert.signature_algorithm}")
+    print(f"SANs:      {', '.join(cert.dns_names + cert.ip_addresses) or '(none)'}")
+    problems = check(cert, args.host)
+    for p in problems:
+        print(f"WARNING:   {p}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
