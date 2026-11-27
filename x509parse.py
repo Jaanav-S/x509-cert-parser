@@ -107,3 +107,10 @@ def decode_name(tlv):
             oid, value = attr.children()
             parts.append((OIDS.get(decode_oid(oid.value), decode_oid(oid.value)), decode_string(value)))
     return parts
+
+
+def pem_to_der(text):
+    match = re.search(r"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", text, re.S)
+    if not match:
+        raise DERError("no PEM certificate found")
+    return base64.b64decode("".join(match.group(1).split()))
