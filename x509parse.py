@@ -140,3 +140,17 @@ class Certificate:
     @property
     def self_signed(self):
         return self.issuer == self.subject
+
+
+def parse_public_key(spki):
+    alg_seq, bits = spki.children()
+    alg = alg_seq.children()
+    key_type = OIDS.get(decode_oid(alg[0].value), decode_oid(alg[0].value))
+    if key_type == "rsaEncryption":
+        rsa = read_tlv(bits.value[1:])[0]  # skip BIT STRING unused-bits byte
+        modulus = rsa.children()[0].value.lstrip(b"\0")
+        return "RSA", len(modulus) * 8 - (8 - modulus[0].bit_length())
+    if key_type == "ecPublicKey":
+        curve = OIDS.get(decode_oid(alg[1].value), "unknown curve")
+        return f"EC {curve}", {"P-256": 256, "P-384": 384}.get(curve, 0)
+    return key_type, 0
