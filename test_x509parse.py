@@ -45,3 +45,9 @@ def test_basic_fields():
     assert c.serial == 0x637C0B824E04A85F60A7631CC468DAA874278735
     assert c.signature_algorithm == "sha256WithRSAEncryption"
     assert c.format_name(c.subject) == "CN=example.test, O=Example Test Org, C=IN"
+
+
+def test_validity():
+    c = load()
+    assert c.not_before == datetime(2026, 1, 1, tzinfo=timezone.utc)
+    assert c.not_after == datetime(2028, 1, 1, tzinfo=timezone.utc)
