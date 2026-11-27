@@ -154,3 +154,25 @@ def parse_public_key(spki):
         curve = OIDS.get(decode_oid(alg[1].value), "unknown curve")
         return f"EC {curve}", {"P-256": 256, "P-384": 384}.get(curve, 0)
     return key_type, 0
+
+
+def parse_extensions(cert, container):
+    for ext in container.children()[0].children():
+        parts = ext.children()
+        oid = OIDS.get(decode_oid(parts[0].value), decode_oid(parts[0].value))
+        inner = read_tlv(parts[-1].value)[0]
+        if oid == "subjectAltName":
+            for name in inner.children():
+                if name.tag == 2:
+                    cert.dns_names.append(name.value.decode("ascii"))
+                elif name.tag == 7:
+                    cert.ip_addresses.append(str(ipaddress.ip_address(name.value)))
+        elif oid == "basicConstraints":
+            children = inner.children()
+            cert.is_ca = bool(children and children[0].tag == 1 and children[0].value != b"\0")
+        elif oid == "keyUsage":
+            unused, bits = inner.value[0], int.from_bytes(inner.value[1:], "big")
+            width = (len(inner.value) - 1) * 8
+            cert.key_usage = [n for i, n in enumerate(KEY_USAGE_BITS) if i < width - unused and bits >> (width - 1 - i) & 1]
+        elif oid == "extKeyUsage":
+            cert.ext_key_usage = [OIDS.get(decode_oid(p.value), decode_oid(p.value)) for p in inner.children()]
