@@ -20,3 +20,13 @@ Key:       RSA 2048 bits
 Signature: sha256WithRSAEncryption
 SANs:      example.test, *.example.test, 192.0.2.1
 ```
+
+## Checks
+
+- Expired or not yet valid
+- Self-signed
+- RSA keys under 2048 bits
+- SHA-1 or MD5 signatures
+- Hostname not covered by the SANs (wildcards follow RFC 6125: `*`
+  matches exactly one label, and never a public suffix like `*.com`)
+- Validity longer than 398 days (the CA/Browser Forum limit)
