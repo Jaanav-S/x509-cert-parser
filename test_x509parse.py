@@ -86,3 +86,9 @@ def test_wildcard_rules():
     assert not xp.hostname_matches("*.example.test", "example.test")
     assert not xp.hostname_matches("*.com", "evil.com")
     assert xp.hostname_matches("Example.Test.", "example.test")
+
+
+def test_der_primitives():
+    assert xp.decode_oid(bytes.fromhex("2a864886f70d01010b")) == "1.2.840.113549.1.1.11"
+    tlv, end = xp.read_tlv(bytes.fromhex("0482010100") + bytes(256))
+    assert tlv.tag == 4 and len(tlv.value) == 257 and end == 261
