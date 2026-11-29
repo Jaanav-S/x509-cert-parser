@@ -92,3 +92,10 @@ def test_der_primitives():
     assert xp.decode_oid(bytes.fromhex("2a864886f70d01010b")) == "1.2.840.113549.1.1.11"
     tlv, end = xp.read_tlv(bytes.fromhex("0482010100") + bytes(256))
     assert tlv.tag == 4 and len(tlv.value) == 257 and end == 261
+
+
+def test_truncated_data_rejected():
+    with pytest.raises(xp.DERError):
+        xp.read_tlv(bytes.fromhex("3010020101"))
+    with pytest.raises(xp.DERError):
+        xp.pem_to_der("not a certificate")
