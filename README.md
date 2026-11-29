@@ -38,3 +38,11 @@ class (universal, application, context-specific, private), whether the
 value is constructed (contains more TLVs) and the type number. Lengths
 under 128 fit in one byte; longer ones say how many length bytes follow.
 `decode()` turns that into nested Python objects.
+
+## Tests
+
+The tests use a real certificate generated with OpenSSL.
+
+```
+python -m pytest
+```
