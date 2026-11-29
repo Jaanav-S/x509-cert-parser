@@ -30,3 +30,11 @@ SANs:      example.test, *.example.test, 192.0.2.1
 - Hostname not covered by the SANs (wildcards follow RFC 6125: `*`
   matches exactly one label, and never a public suffix like `*.com`)
 - Validity longer than 398 days (the CA/Browser Forum limit)
+
+## How DER decoding works
+
+Every DER value is a tag-length-value triple. The tag byte encodes the
+class (universal, application, context-specific, private), whether the
+value is constructed (contains more TLVs) and the type number. Lengths
+under 128 fit in one byte; longer ones say how many length bytes follow.
+`decode()` turns that into nested Python objects.
