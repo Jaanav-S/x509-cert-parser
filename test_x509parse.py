@@ -79,3 +79,10 @@ def test_hostname_checks():
     assert not any("not covered" in p for p in xp.check(c, "api.example.test", now=NOW))
     assert any("not covered" in p for p in xp.check(c, "a.b.example.test", now=NOW))
     assert not any("not covered" in p for p in xp.check(c, "192.0.2.1", now=NOW))
+
+
+def test_wildcard_rules():
+    assert xp.hostname_matches("*.example.test", "www.example.test")
+    assert not xp.hostname_matches("*.example.test", "example.test")
+    assert not xp.hostname_matches("*.com", "evil.com")
+    assert xp.hostname_matches("Example.Test.", "example.test")
