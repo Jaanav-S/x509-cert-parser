@@ -72,3 +72,10 @@ def test_checks_flag_self_signed_and_long_validity():
     assert "certificate is self-signed" in problems
     assert any("exceeds 398" in p for p in problems)
     assert xp.check(load(), now=datetime(2029, 1, 1, tzinfo=timezone.utc))[0] == "certificate has expired"
+
+
+def test_hostname_checks():
+    c = load()
+    assert not any("not covered" in p for p in xp.check(c, "api.example.test", now=NOW))
+    assert any("not covered" in p for p in xp.check(c, "a.b.example.test", now=NOW))
+    assert not any("not covered" in p for p in xp.check(c, "192.0.2.1", now=NOW))
